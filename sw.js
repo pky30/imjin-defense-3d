@@ -1,4 +1,4 @@
-const cache='imjin-defense-v5.6.1'
+const cache='imjin-defense-v5.6.2'
 const files=['./','./index.html','./manifest.webmanifest','./icon192.png','./icon512.png']
 self.addEventListener('install',e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(files)).then(()=>self.skipWaiting())))
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('imjin-defense-')&&k!==cache).map(k=>caches.delete(k)))).then(()=>self.clients.claim())))
