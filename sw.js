@@ -1,9 +1,34 @@
-const cache='imjin-defense-v7.9.1'
-const files=['./','./index.html','./manifest.webmanifest','./icon192.png','./icon512.png','./cover690.jpg','./privacy.html']
-self.addEventListener('install',e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(files)).then(()=>self.skipWaiting())))
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('imjin-defense-')&&k!==cache).map(k=>caches.delete(k)))).then(()=>self.clients.claim())))
+const cache='imjin-defense-v8.0.0'
+const scope=self.registration.scope
+const shell=new URL('./index.html',scope).href
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const c=await caches.open(cache)
+ let r=await fetch('./index.html',{cache:'force-cache'})
+ if(!r.ok||!(await r.clone().text()).includes('name="version" content="8.0.0"'))r=await fetch('./index.html',{cache:'reload'})
+ if(!r.ok||!(await r.clone().text()).includes('name="version" content="8.0.0"'))throw Error('HTML version mismatch')
+ await c.put(shell,r)
+ await self.skipWaiting()
+})()))
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ await Promise.all((await caches.keys()).filter(k=>k.startsWith('imjin-defense-')&&k!==cache).map(k=>caches.delete(k)))
+ await self.clients.claim()
+ // Warm only assets that the core game needs, without downloading the full gallery.
+ const c=await caches.open(cache)
+ for(let name of ['manifest.webmanifest','icon192.png','icon512.png','cover690.jpg','privacy.html','assets800/uniform.webp','assets800/battle750.mp3','assets800/jeonggak770.mp3','assets800/gyeokjeon770.mp3',...Array.from({length:5},(_,i)=>'assets800/portrait0'+i+'.webp')]){
+ try{if(!await c.match('./'+name)){let r=await fetch('./'+name,{cache:'force-cache'});if(r.ok)await c.put('./'+name,r)}}catch{}
+ }
+})()))
 self.addEventListener('fetch',e=>{
- if(e.request.url.includes('intro791.mp4')||e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return
- e.respondWith((async()=>{let c=await caches.open(cache)
- try{let r=await fetch(e.request);if(r.ok&&e.request.mode==='navigate')await c.put('./',r.clone());return r}
- catch{return (await c.match(e.request,{ignoreSearch:true}))||(await c.match('./'))}})())})
+ let req=e.request,u=req.url.split('?')[0]
+ if(req.method!=='GET'||!u.startsWith(scope)||u.endsWith('.mp4')||req.headers.has('range'))return
+ e.respondWith((async()=>{
+ let c=await caches.open(cache),home=u===scope||u===shell,stored=await c.match(home?shell:req,{ignoreSearch:true})
+ if(!home&&stored)return stored
+ try{
+ let r=await fetch(req)
+ if(r.ok&&!home&&u.startsWith(scope+'assets800/'))await c.put(req,r.clone()).catch(()=>{})
+ return r
+ }catch{return stored||Response.error()}
+ })())
+})
+
