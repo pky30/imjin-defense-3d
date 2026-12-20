@@ -1,11 +1,11 @@
-const cache='imjin-defense-v8.0.0'
+const cache='imjin-defense-v8.1.0'
 const scope=self.registration.scope
 const shell=new URL('./index.html',scope).href
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(cache)
  let r=await fetch('./index.html',{cache:'force-cache'})
- if(!r.ok||!(await r.clone().text()).includes('name="version" content="8.0.0"'))r=await fetch('./index.html',{cache:'reload'})
- if(!r.ok||!(await r.clone().text()).includes('name="version" content="8.0.0"'))throw Error('HTML version mismatch')
+ if(!r.ok||!(await r.clone().text()).includes('name="version" content="8.1.0"'))r=await fetch('./index.html',{cache:'reload'})
+ if(!r.ok||!(await r.clone().text()).includes('name="version" content="8.1.0"'))throw Error('HTML version mismatch')
  await c.put(shell,r)
  await self.skipWaiting()
 })()))
@@ -14,7 +14,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
  await self.clients.claim()
  // Warm only assets that the core game needs, without downloading the full gallery.
  const c=await caches.open(cache)
- for(let name of ['manifest.webmanifest','icon192.png','icon512.png','cover690.jpg','privacy.html','assets800/uniform.webp','assets800/battle750.mp3','assets800/jeonggak770.mp3','assets800/gyeokjeon770.mp3',...Array.from({length:5},(_,i)=>'assets800/portrait0'+i+'.webp')]){
+ for(let name of ['manifest.webmanifest','icon192.png','icon512.png','cover690.jpg','privacy.html','assets800/face810.webp','assets800/uniform.webp','assets800/battle750.mp3','assets800/jeonggak770.mp3','assets800/gyeokjeon770.mp3',...Array.from({length:5},(_,i)=>'assets800/portrait0'+i+'.webp')]){
  try{if(!await c.match('./'+name)){let r=await fetch('./'+name,{cache:'force-cache'});if(r.ok)await c.put('./'+name,r)}}catch{}
  }
 })()))
