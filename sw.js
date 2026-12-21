@@ -1,11 +1,11 @@
-const cache='imjin-defense-v8.1.1'
+const cache='imjin-defense-v8.2.0'
 const scope=self.registration.scope
 const shell=new URL('./index.html',scope).href
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(cache)
  let r=await fetch('./index.html',{cache:'force-cache'})
- if(!r.ok||!(await r.clone().text()).includes('name="version" content="8.1.1"'))r=await fetch('./index.html',{cache:'reload'})
- if(!r.ok||!(await r.clone().text()).includes('name="version" content="8.1.1"'))throw Error('HTML version mismatch')
+ if(!r.ok||!(await r.clone().text()).includes('name="version" content="8.2.0"'))r=await fetch('./index.html',{cache:'reload'})
+ if(!r.ok||!(await r.clone().text()).includes('name="version" content="8.2.0"'))throw Error('HTML version mismatch')
  await c.put(shell,r)
  await self.skipWaiting()
 })()))
